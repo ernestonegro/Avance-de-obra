@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase, mensajeError } from '../lib/supabase'
 
-const TAM_PAGINA = 15
+// Páginas grandes: el feed se agrupa en carpetas por día y conviene traer días enteros.
+const TAM_PAGINA = 50
 
-const SELECT_AVANCE = `
+export const SELECT_AVANCE = `
   id, proyecto_id, etapa, estado, comentario, nota_interna, registrado_en, autor_nombre,
   proyecto:proyectos ( nombre ),
   fotos:fotos_avance ( id, storage_path, thumb_path, ancho, alto, orden, tomada_en )

@@ -5,8 +5,9 @@ import GaleriaAvance from './GaleriaAvance'
 import { etapaPorValor, estadoPorValor } from '../../lib/constantes'
 import { hora } from '../../lib/fechas'
 import { borrarAvance } from '../../lib/avances'
+import { urlFoto } from '../../lib/supabase'
 
-export default function TarjetaAvance({ avance, mostrarObra, onAbrirFoto, onBorrado }) {
+export default function TarjetaAvance({ avance, mostrarObra, onAbrirFoto, onBorrado, fotosCompactas = false }) {
   const [confirmando, setConfirmando] = useState(false)
   const [borrando, setBorrando] = useState(false)
   const [errorBorrar, setErrorBorrar] = useState('')
@@ -46,7 +47,25 @@ export default function TarjetaAvance({ avance, mostrarObra, onAbrirFoto, onBorr
         </p>
       )}
 
-      <GaleriaAvance fotos={avance.fotos} onAbrir={(i) => onAbrirFoto(avance, i)} />
+      {fotosCompactas ? (
+        avance.fotos.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {avance.fotos.map((f, i) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => onAbrirFoto(avance, i)}
+                className="size-14 overflow-hidden rounded-lg bg-neutral-200 ring-1 ring-neutral-300 hover:ring-2 hover:ring-neutral-950"
+                aria-label={`Ampliar foto ${i + 1}`}
+              >
+                <img src={urlFoto(f.thumb_path)} crossOrigin="anonymous" alt="" loading="lazy" className="size-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )
+      ) : (
+        <GaleriaAvance fotos={avance.fotos} onAbrir={(i) => onAbrirFoto(avance, i)} />
+      )}
 
       {avance.comentario && <p className="text-base leading-snug whitespace-pre-line">{avance.comentario}</p>}
 
@@ -101,7 +120,7 @@ export default function TarjetaAvance({ avance, mostrarObra, onAbrirFoto, onBorr
           <button
             type="button"
             onClick={() => setConfirmando(true)}
-            className="-mb-1 inline-flex min-h-11 items-center gap-1.5 self-end rounded-xl px-3 text-sm font-bold text-neutral-500 hover:bg-red-50 hover:text-red-700"
+            className="no-imprimir -mb-1 inline-flex min-h-11 items-center gap-1.5 self-end rounded-xl px-3 text-sm font-bold text-neutral-500 hover:bg-red-50 hover:text-red-700"
           >
             <Trash2 className="size-4" aria-hidden /> Borrar
           </button>

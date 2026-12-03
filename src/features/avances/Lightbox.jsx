@@ -8,9 +8,10 @@ import { fechaLarga, horaExacta } from '../../lib/fechas'
 /**
  * Visor a pantalla completa. Muestra fecha, hora exacta (hh:mm:ss) y autor del registro.
  * Navegación: deslizar, flechas en pantalla o teclado (← → Esc).
+ * Si una foto trae `avance` propio (parte diario), se muestran los datos de ese registro.
  * @param {{ fotos: any[], indice: number, avance: { registrado_en, autor_nombre, etapa, proyecto }, onCerrar: () => void, zonaHoraria?: string }} props
  */
-export default function Lightbox({ fotos, indice: indiceInicial, avance, onCerrar, zonaHoraria }) {
+export default function Lightbox({ fotos, indice: indiceInicial, avance: avanceGeneral, onCerrar, zonaHoraria }) {
   const [indice, setIndice] = useState(Math.min(indiceInicial, Math.max(fotos.length - 1, 0)))
   const [cargada, setCargada] = useState(false)
   const [fallo, setFallo] = useState(false)
@@ -21,6 +22,8 @@ export default function Lightbox({ fotos, indice: indiceInicial, avance, onCerra
   const cerrarRef = useRef(null)
   const foto = fotos[indice]
   const total = fotos.length
+  // En el parte diario las fotos vienen de varios registros: cada una trae el suyo.
+  const avance = foto?.avance ?? avanceGeneral
 
   const ir = useCallback(
     (delta) => {

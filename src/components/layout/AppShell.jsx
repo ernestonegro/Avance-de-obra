@@ -42,7 +42,7 @@ function Logo({ claro = false }) {
 /** Barra lateral de escritorio (≥1024px). */
 function Lateral({ autor, online }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-neutral-950 text-white lg:flex">
+    <aside className="no-imprimir fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-neutral-950 text-white lg:flex">
       <div className="franja-obra h-2 shrink-0" aria-hidden />
       <div className="px-5 pt-6 pb-8">
         <Logo claro />
@@ -122,11 +122,11 @@ export default function AppShell() {
 
   return (
     // overflow-x-clip (no "hidden"): evita scroll horizontal sin romper los elementos sticky.
-    <div className="min-h-dvh overflow-x-clip bg-neutral-100">
+    <div className="min-h-dvh overflow-x-clip bg-neutral-100 print:bg-white">
       <Lateral autor={autor} online={online} />
 
-      <div className="flex min-h-dvh flex-col lg:pl-64">
-        <header ref={headerRef} className="sticky top-0 z-30">
+      <div className="flex min-h-dvh flex-col lg:pl-64 print:pl-0">
+        <header ref={headerRef} className="no-imprimir sticky top-0 z-30">
           {/* Encabezado móvil */}
           <div className="pt-safe bg-neutral-950 text-white lg:hidden">
             <div className="flex min-h-16 items-center justify-between gap-3 px-4">
@@ -170,7 +170,7 @@ export default function AppShell() {
 
       {/* Navegación inferior: sólo celular */}
       {!enFormulario && (
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-neutral-950 bg-white lg:hidden" aria-label="Principal">
+        <nav className="no-imprimir pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-neutral-950 bg-white lg:hidden" aria-label="Principal">
           <div className="mx-auto flex max-w-2xl items-end px-2">
             <NavLink to="/" end className={enlaceMovil}>
               <ClipboardList className="size-6" aria-hidden /> Bitácora
