@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Camera, ClipboardList, Users, Printer, AlertTriangle, MapPin } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Camera, ClipboardList, Users, Printer, MapPin } from 'lucide-react'
 import { useParteDiario } from '../../hooks/useParteDiario'
 import { useObraActiva, useProyectos } from '../../hooks/useProyectos'
 import { urlFoto } from '../../lib/supabase'
-import { etiquetaEtapa, estadoPorValor } from '../../lib/constantes'
+import { etiquetaEtapa } from '../../lib/constantes'
 import { tituloDia, tituloDiaCompleto, hora } from '../../lib/fechas'
 import TarjetaAvance from './TarjetaAvance'
 import Lightbox from './Lightbox'
@@ -13,7 +13,6 @@ import { Skeleton, SkeletonTarjetaAvance } from '../../components/ui/Skeleton'
 
 const RE_DIA = /^\d{4}-\d{2}-\d{2}$/
 const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const ALERTAS = new Set(['requiere_material', 'demora_imprevisto'])
 
 function Kpi({ icono: Icono, valor, etiqueta }) {
   return (
@@ -44,7 +43,6 @@ export default function ParteDiario() {
   const fotos = useMemo(() => avances.flatMap((a) => a.fotos.map((f) => ({ ...f, avance: a }))), [avances])
   const etapas = [...new Set(avances.map((a) => a.etapa))]
   const autores = [...new Set(avances.map((a) => a.autor_nombre))]
-  const alertas = avances.filter((a) => ALERTAS.has(a.estado))
 
   const [visor, setVisor] = useState(null)
   const abrirDesdeRegistro = useCallback((avance, i) => setVisor(fotos.findIndex((f) => f.id === avance.fotos[i].id)), [fotos])
@@ -159,19 +157,6 @@ export default function ParteDiario() {
                 </span>
               ))}
             </div>
-            {alertas.length > 0 && (
-              <ul className="space-y-1.5 border-t border-neutral-200 pt-3">
-                {alertas.map((a) => (
-                  <li key={a.id} className="flex gap-2 text-[0.95rem]">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-700" aria-hidden />
-                    <span>
-                      <strong>{estadoPorValor(a.estado).etiqueta}</strong> · {etiquetaEtapa(a.etapa)} ({hora(a.registrado_en)} h)
-                      {a.comentario && <span className="text-neutral-700"> — {a.comentario}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
 
           {/* Todas las fotos del día juntas */}

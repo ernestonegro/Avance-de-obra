@@ -4,7 +4,7 @@ import { Send, RotateCcw, Lock, ChevronDown, CheckCircle2, X, User, ArrowLeft } 
 import { useAutor } from '../../hooks/useAutor'
 import { useObraActiva, useProyectos } from '../../hooks/useProyectos'
 import { useSubirAvance } from '../../hooks/useSubirAvance'
-import { ETAPAS, ESTADOS } from '../../lib/constantes'
+import { ETAPAS } from '../../lib/constantes'
 import SelectorObra from '../../components/ui/SelectorObra'
 import SelectorFotos from './SelectorFotos'
 import Boton from '../../components/ui/Boton'
@@ -51,7 +51,6 @@ export default function FormularioAvance() {
   const subida = useSubirAvance()
 
   const [etapa, setEtapa] = useState(leerUltimaEtapa)
-  const [estado, setEstado] = useState('avance_normal')
   const [comentario, setComentario] = useState('')
   const [notaInterna, setNotaInterna] = useState('')
   const [mostrarNota, setMostrarNota] = useState(false)
@@ -106,7 +105,7 @@ export default function FormularioAvance() {
     } catch {
       /* ignorar */
     }
-    const ok = await subida.enviar({ proyectoId: obraActiva, autorNombre: autor.trim(), etapa, estado, comentario, notaInterna })
+    const ok = await subida.enviar({ proyectoId: obraActiva, autorNombre: autor.trim(), etapa, estado: 'avance_normal', comentario, notaInterna })
     if (ok) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -115,7 +114,6 @@ export default function FormularioAvance() {
     setComentario('')
     setNotaInterna('')
     setMostrarNota(false)
-    setEstado('avance_normal')
   }
 
   if (subida.fase === 'listo') {
@@ -238,39 +236,14 @@ export default function FormularioAvance() {
         </div>
       </Seccion>
 
-      <Seccion paso={4} titulo="Estado">
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Estado del avance">
-          {ESTADOS.map((e) => {
-            const activo = estado === e.valor
-            const Icono = e.icono
-            return (
-              <button
-                key={e.valor}
-                type="button"
-                role="radio"
-                aria-checked={activo}
-                disabled={bloqueado}
-                onClick={() => setEstado(e.valor)}
-                className={`flex min-h-16 items-center gap-2 rounded-xl border-2 px-3 text-left leading-tight font-bold ${
-                  activo ? e.boton : 'border-neutral-200 bg-white hover:border-neutral-400 active:bg-neutral-100'
-                }`}
-              >
-                <Icono className="size-6 shrink-0" aria-hidden />
-                {e.etiqueta}
-              </button>
-            )
-          })}
-        </div>
-      </Seccion>
-
       </div>
 
       <div className="space-y-4">
-      <Seccion paso={5} titulo="Fotos">
+      <Seccion paso={4} titulo="Fotos">
         <SelectorFotos fotos={subida.fotos} onAgregar={subida.agregarArchivos} onQuitar={subida.quitarFoto} bloqueado={bloqueado} />
       </Seccion>
 
-      <Seccion paso={6} titulo="Comentario técnico" htmlFor="comentario" extra={<span className="text-sm text-neutral-500">{comentario.length}/4000</span>}>
+      <Seccion paso={5} titulo="Comentario técnico" htmlFor="comentario" extra={<span className="text-sm text-neutral-500">{comentario.length}/4000</span>}>
         <textarea
           id="comentario"
           value={comentario}

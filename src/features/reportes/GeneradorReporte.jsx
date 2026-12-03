@@ -77,7 +77,6 @@ export default function GeneradorReporte() {
   const [desdeVivo, setDesdeVivo] = useState('') // vacío = desde el inicio de la obra
   const [titulo, setTitulo] = useState('Avance de obra')
   const [incluirNotas, setIncluirNotas] = useState(false)
-  const [incluirProblemas, setIncluirProblemas] = useState(false)
   const [diasVigencia, setDiasVigencia] = useState('30')
   const [creando, setCreando] = useState(false)
   const [errorCrear, setErrorCrear] = useState('')
@@ -110,7 +109,7 @@ export default function GeneradorReporte() {
         fecha_desde: enVivo ? desdeVivo || null : desde,
         fecha_hasta: enVivo ? null : hasta,
         incluir_notas_internas: incluirNotas,
-        incluir_problemas: incluirProblemas,
+        incluir_problemas: true, // ya no se usan estados: el cliente ve todos los registros
         expira_en: enVivo || !diasVigencia ? null : new Date(Date.now() + Number(diasVigencia) * 86_400_000).toISOString(),
       })
       setNuevo({ ...r, titulo, enVivo })
@@ -239,12 +238,6 @@ export default function GeneradorReporte() {
           <input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} className="min-h-12 w-full rounded-xl border-2 border-neutral-950 px-3" />
         </label>
 
-        <Interruptor
-          marcado={incluirProblemas}
-          onCambiar={setIncluirProblemas}
-          titulo="Incluir registros con problemas"
-          descripcion='"Requiere material" y "Demora / Imprevisto"'
-        />
         <Interruptor marcado={incluirNotas} onCambiar={setIncluirNotas} titulo="Incluir notas internas" descripcion="Por defecto el cliente sólo ve el comentario técnico" />
 
         {errorCrear && <Aviso tipo="error">{errorCrear}</Aviso>}

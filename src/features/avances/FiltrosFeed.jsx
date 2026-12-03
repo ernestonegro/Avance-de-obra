@@ -1,6 +1,6 @@
 import { ChevronDown, Layers, RefreshCw } from 'lucide-react'
 import SelectorObra from '../../components/ui/SelectorObra'
-import { ETAPAS, ESTADOS } from '../../lib/constantes'
+import { ETAPAS } from '../../lib/constantes'
 
 function Chip({ activo, onClick, children, clasesActivo = 'border-neutral-950 bg-neutral-950 text-white' }) {
   return (
@@ -56,25 +56,6 @@ export default function FiltrosFeed({ proyectos, filtros, onCambiar, onRecargar,
         <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2" aria-hidden />
       </div>
 
-      <div className="scrollbar-none flex gap-2 overflow-x-auto lg:basis-full lg:flex-wrap lg:overflow-visible" role="group" aria-label="Filtrar por estado">
-        <Chip activo={!filtros.estado} onClick={() => set('estado')('')}>
-          Todos
-        </Chip>
-        {ESTADOS.map((e) => {
-          const Icono = e.icono
-          return (
-            <Chip
-              key={e.valor}
-              activo={filtros.estado === e.valor}
-              clasesActivo={e.boton}
-              onClick={() => set('estado')(filtros.estado === e.valor ? '' : e.valor)}
-            >
-              <Icono className="size-4" aria-hidden />
-              {e.etiqueta}
-            </Chip>
-          )
-        })}
-      </div>
     </div>
   )
 }

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X, Clock, User, Camera, Layers, WifiOff } from 'lucide-react'
 import { urlFoto } from '../../lib/supabase'
 import { etiquetaEtapa } from '../../lib/constantes'
-import BadgeEstado from '../../components/ui/BadgeEstado'
 import { fechaLarga, horaExacta } from '../../lib/fechas'
 
 /**
@@ -144,9 +143,6 @@ export default function Lightbox({ fotos, indice: indiceInicial, avance: avanceG
         <div className="hidden lg:block">
           <div className="franja-obra -mx-6 -mt-6 mb-5 h-1.5" aria-hidden />
           <p className="text-2xl font-black">{etiquetaEtapa(avance.etapa)}</p>
-          <div className="mt-2">
-            <BadgeEstado estado={avance.estado} />
-          </div>
         </div>
         <div className="flex items-center gap-2 font-bold">
           <Clock className="size-5 shrink-0 text-yellow-400" aria-hidden />

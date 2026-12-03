@@ -2,9 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Printer, Lock, MapPin, User, Loader2, HardHat, CalendarDays, ClipboardList, Images, Layers, Clock } from 'lucide-react'
 import { supabase, mensajeError, urlFoto } from '../../lib/supabase'
-import { etiquetaEtapa, etapaPorValor, estadoPorValor } from '../../lib/constantes'
+import { etiquetaEtapa, etapaPorValor } from '../../lib/constantes'
 import { claveDia, fechaCortaDesdeDia, fechaLarga, hora, tituloDiaCompleto } from '../../lib/fechas'
-import BadgeEstado from '../../components/ui/BadgeEstado'
 import Lightbox from '../avances/Lightbox'
 import { Skeleton, SkeletonTarjetaAvance } from '../../components/ui/Skeleton'
 import Aviso from '../../components/ui/Aviso'
@@ -195,7 +194,7 @@ export default function ReportePublico() {
               return (
               <article
                 key={a.id}
-                className={`evitar-corte space-y-3 rounded-2xl border-l-[6px] bg-white p-4 shadow-sm ring-1 ring-neutral-200 lg:p-6 print:shadow-none ${estadoPorValor(a.estado).borde}`}
+                className={`evitar-corte space-y-3 rounded-2xl border-l-[6px] bg-white p-4 shadow-sm ring-1 ring-neutral-200 lg:p-6 print:shadow-none border-l-yellow-400`}
               >
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-neutral-950 text-yellow-400">
@@ -212,7 +211,6 @@ export default function ReportePublico() {
                       </span>
                     </p>
                   </div>
-                  <BadgeEstado estado={a.estado} />
                 </div>
                 {a.comentario && <p className="leading-snug whitespace-pre-line">{a.comentario}</p>}
                 {a.nota_interna && (

@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Folder, ChevronRight, Camera, ClipboardList, Building2, AlertTriangle, Users } from 'lucide-react'
+import { Folder, ChevronRight, Camera, ClipboardList, Building2, Users } from 'lucide-react'
 import { urlFoto } from '../../lib/supabase'
 import { etiquetaEtapa } from '../../lib/constantes'
 import { partesDia, tituloDia } from '../../lib/fechas'
-
-const ALERTAS = new Set(['requiere_material', 'demora_imprevisto'])
 
 /**
  * Carpeta del parte diario: un día de una obra con todo lo registrado.
@@ -14,7 +12,6 @@ export default function CarpetaDia({ dia, obra, avances, mostrarObra }) {
   const fotos = avances.flatMap((a) => a.fotos)
   const etapas = [...new Set(avances.map((a) => a.etapa))]
   const autores = [...new Set(avances.map((a) => a.autor_nombre))]
-  const alertas = avances.filter((a) => ALERTAS.has(a.estado)).length
   const partes = partesDia(dia)
   const titulo = tituloDia(dia)
   const portada = fotos.slice(0, 4)
@@ -83,11 +80,6 @@ export default function CarpetaDia({ dia, obra, avances, mostrarObra }) {
             </span>
           ))}
         </div>
-        {alertas > 0 && (
-          <p className="inline-flex items-center gap-1.5 self-start rounded-lg bg-red-50 px-2.5 py-1 text-sm font-bold text-red-800 ring-1 ring-red-200">
-            <AlertTriangle className="size-4" aria-hidden /> {alertas} con material pendiente o demora
-          </p>
-        )}
       </div>
     </Link>
   )

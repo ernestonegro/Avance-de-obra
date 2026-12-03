@@ -1,16 +1,14 @@
-import { ClipboardList, Images, AlertTriangle, ClipboardCheck } from 'lucide-react'
+import { ClipboardList, Images } from 'lucide-react'
 
 const TARJETAS = [
   { clave: 'registros', etiqueta: 'Registros', icono: ClipboardList, clases: 'bg-neutral-950 text-white', iconoClases: 'bg-yellow-400 text-neutral-950' },
   { clave: 'fotos', etiqueta: 'Fotos', icono: Images, clases: 'bg-white', iconoClases: 'bg-neutral-100 text-neutral-950' },
-  { clave: 'problemas', etiqueta: 'Con problemas', icono: AlertTriangle, clases: 'bg-white', iconoClases: 'bg-red-50 text-red-700' },
-  { clave: 'inspeccion', etiqueta: 'Para inspección', icono: ClipboardCheck, clases: 'bg-white', iconoClases: 'bg-blue-50 text-blue-700' },
 ]
 
 /** Fila de indicadores de la obra seleccionada. */
 export default function ResumenObra({ resumen, cargando }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="Resumen de la obra">
+    <ul className="grid grid-cols-2 gap-3 lg:gap-4" aria-label="Resumen de la obra">
       {TARJETAS.map(({ clave, etiqueta, icono: Icono, clases, iconoClases }) => {
         const valor = resumen?.[clave]
         return (

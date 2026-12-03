@@ -6,7 +6,7 @@ import { useResumenObra } from '../../hooks/useResumenObra'
 import ResumenObra from './ResumenObra'
 import { useObraActiva, useProyectos } from '../../hooks/useProyectos'
 import { claveDia } from '../../lib/fechas'
-import { ETAPAS, ESTADOS } from '../../lib/constantes'
+import { ETAPAS } from '../../lib/constantes'
 import FiltrosFeed from './FiltrosFeed'
 import CarpetaDia from './CarpetaDia'
 import Aviso from '../../components/ui/Aviso'
@@ -17,7 +17,6 @@ const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // Valores inválidos en la URL (enlace viejo o editado a mano) romperían la consulta.
 const obraValida = (v) => (v && RE_UUID.test(v) ? v : '')
 const etapaValida = (v) => (ETAPAS.some((e) => e.valor === v) ? v : '')
-const estadoValido = (v) => (ESTADOS.some((e) => e.valor === v) ? v : '')
 
 export default function FeedAvances() {
   const [params, setParams] = useSearchParams()
@@ -29,14 +28,12 @@ export default function FeedAvances() {
   const filtros = {
     obra: params.has('obra') ? obraValida(params.get('obra')) : obraValida(obraActiva),
     etapa: etapaValida(params.get('etapa')),
-    estado: estadoValido(params.get('estado')),
   }
 
   const cambiarFiltros = (nuevos) => {
     const p = new URLSearchParams()
     p.set('obra', nuevos.obra)
     if (nuevos.etapa) p.set('etapa', nuevos.etapa)
-    if (nuevos.estado) p.set('estado', nuevos.estado)
     setParams(p, { replace: true })
     if (nuevos.obra !== filtros.obra && nuevos.obra) setObraActiva(nuevos.obra)
   }
@@ -44,7 +41,6 @@ export default function FeedAvances() {
   const { avances, cargando, cargandoMas, hayMas, error, recargar, cargarMas } = useFeedAvances({
     proyectoId: filtros.obra,
     etapa: filtros.etapa,
-    estado: filtros.estado,
   })
 
   // Una carpeta por día y obra (el parte diario). Mientras haya más páginas, el día más
@@ -77,7 +73,7 @@ export default function FeedAvances() {
     return () => obs.disconnect()
   }, [cargarMas, hayMas, error])
 
-  const hayFiltros = filtros.etapa || filtros.estado
+  const hayFiltros = filtros.etapa
   const obraSeleccionada = proyectos.find((p) => p.id === filtros.obra)
   const { resumen, cargando: cargandoResumen, recargar: recargarResumen } = useResumenObra(filtros.obra)
   const actualizar = () => {
@@ -136,7 +132,7 @@ export default function FeedAvances() {
           </span>
           <p className="text-lg font-bold">{hayFiltros ? 'No hay avances con estos filtros.' : 'Todavía no hay avances registrados.'}</p>
           {hayFiltros ? (
-            <Boton variante="secundario" onClick={() => cambiarFiltros({ obra: filtros.obra, etapa: '', estado: '' })}>
+            <Boton variante="secundario" onClick={() => cambiarFiltros({ obra: filtros.obra, etapa: '' })}>
               Quitar filtros
             </Boton>
           ) : (

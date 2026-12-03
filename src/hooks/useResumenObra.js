@@ -25,14 +25,9 @@ export function useResumenObra(proyectoId) {
           .eq('avances.proyecto_id', proyectoId)
       : supabase.from('fotos_avance').select('id', { count: 'exact', head: true })
 
-    const [registros, cantFotos, problemas, inspeccion] = await Promise.all([
-      contar(avances()),
-      contar(fotos),
-      contar(avances().in('estado', ['requiere_material', 'demora_imprevisto'])),
-      contar(avances().eq('estado', 'listo_inspeccion')),
-    ])
+    const [registros, cantFotos] = await Promise.all([contar(avances()), contar(fotos)])
     if (id !== consulta.current) return
-    setResumen({ registros, fotos: cantFotos, problemas, inspeccion })
+    setResumen({ registros, fotos: cantFotos })
     setCargando(false)
   }, [proyectoId])
 

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Lock, User, Building2, Clock, Trash2, Loader2 } from 'lucide-react'
-import BadgeEstado from '../../components/ui/BadgeEstado'
 import GaleriaAvance from './GaleriaAvance'
-import { etapaPorValor, estadoPorValor } from '../../lib/constantes'
+import { etapaPorValor } from '../../lib/constantes'
 import { hora } from '../../lib/fechas'
 import { borrarAvance } from '../../lib/avances'
 import { urlFoto } from '../../lib/supabase'
@@ -12,14 +11,12 @@ export default function TarjetaAvance({ avance, mostrarObra, onAbrirFoto, onBorr
   const [borrando, setBorrando] = useState(false)
   const [errorBorrar, setErrorBorrar] = useState('')
   const etapa = etapaPorValor(avance.etapa)
-  const estado = estadoPorValor(avance.estado)
   const IconoEtapa = etapa.icono
 
   return (
     <article
-      className={`relative flex flex-col gap-3 rounded-2xl border-l-[6px] bg-white p-4 shadow-sm ring-1 ring-neutral-200 transition hover:shadow-md ${estado.borde}`}
+      className={`relative flex flex-col gap-3 rounded-2xl border-l-[6px] bg-white p-4 shadow-sm ring-1 ring-neutral-200 transition hover:shadow-md border-l-yellow-400`}
     >
-      {/* Si no entra al lado del título (celular angosto), el estado baja a su propia línea. */}
       <header className="flex flex-wrap items-start gap-x-3 gap-y-2">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-neutral-950 text-yellow-400">
           <IconoEtapa className="size-6" aria-hidden />
@@ -37,7 +34,6 @@ export default function TarjetaAvance({ avance, mostrarObra, onAbrirFoto, onBorr
             </span>
           </p>
         </div>
-        <BadgeEstado estado={avance.estado} />
       </header>
 
       {mostrarObra && avance.proyecto && (

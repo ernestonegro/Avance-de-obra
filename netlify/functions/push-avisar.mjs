@@ -4,7 +4,7 @@
  * avisos falsos o repetidos: sólo avisa avances reales, creados hace menos de 15 minutos
  * y todavía no notificados (se marca de forma atómica con notificado_en).
  */
-import { clienteAdmin, clavesVapid, enviarAvisos, json, manejar, sujetoVapid, urlFoto, ETAPAS, ESTADOS, RE_UUID } from '../lib/push.mjs'
+import { clienteAdmin, clavesVapid, enviarAvisos, json, manejar, sujetoVapid, urlFoto, ETAPAS, RE_UUID } from '../lib/push.mjs'
 
 export default manejar(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método no permitido' }, 405)
@@ -36,7 +36,7 @@ export default manejar(async (req) => {
   const textoFotos = fotos.length ? ` · ${fotos.length} foto${fotos.length !== 1 ? 's' : ''}` : ''
   const aviso = {
     title: `${ETAPAS[avance.etapa] ?? avance.etapa} · ${avance.proyecto?.nombre ?? 'Obra'}`,
-    body: `${ESTADOS[avance.estado] ?? ''}\n${avance.autor_nombre}: ${(avance.comentario || 'Nuevo registro').slice(0, 140)}${textoFotos}`,
+    body: `${avance.autor_nombre}: ${(avance.comentario || 'Nuevo registro').slice(0, 140)}${textoFotos}`,
     image: fotos[0] ? urlFoto(fotos[0].thumb_path) : undefined,
     url: `/?obra=${avance.proyecto_id}`,
     tag: `avance-${avance.id}`,
