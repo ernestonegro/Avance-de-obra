@@ -21,8 +21,8 @@ export default function FiltrosFeed({ proyectos, filtros, onCambiar, onRecargar,
   const set = (k) => (v) => onCambiar({ ...filtros, [k]: v })
 
   return (
-    // Celular: fija bajo el encabezado, a todo el ancho. Escritorio: una fila en una tarjeta.
-    <div className="sticky top-[var(--alto-header,3.5rem)] z-20 -mx-4 space-y-2 border-b-2 border-neutral-200 bg-white/95 px-4 pt-3 pb-3 backdrop-blur lg:static lg:mx-0 lg:flex lg:flex-wrap lg:items-center lg:gap-3 lg:space-y-0 lg:rounded-2xl lg:border-0 lg:bg-white lg:p-4 lg:shadow-sm lg:ring-1 lg:ring-neutral-200">
+    // Celular: fija arriba del área con scroll, a todo el ancho. Escritorio: una fila en una tarjeta.
+    <div className="sticky top-0 z-20 -mx-4 space-y-2 border-b-2 border-neutral-200 bg-white/95 px-4 pt-3 pb-3 backdrop-blur lg:static lg:mx-0 lg:flex lg:flex-wrap lg:items-center lg:gap-3 lg:space-y-0 lg:rounded-2xl lg:border-0 lg:bg-white lg:p-4 lg:shadow-sm lg:ring-1 lg:ring-neutral-200">
       <div className="flex gap-2 lg:w-80">
         <div className="min-w-0 flex-1">
           <SelectorObra id="filtro-obra" proyectos={proyectos} valor={filtros.obra} onCambiar={set('obra')} permitirTodas />

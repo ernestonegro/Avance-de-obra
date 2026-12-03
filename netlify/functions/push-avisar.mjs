@@ -36,7 +36,7 @@ export default manejar(async (req) => {
   const textoFotos = fotos.length ? ` · ${fotos.length} foto${fotos.length !== 1 ? 's' : ''}` : ''
   const aviso = {
     title: `${ETAPAS[avance.etapa] ?? avance.etapa} · ${avance.proyecto?.nombre ?? 'Obra'}`,
-    body: `${avance.autor_nombre}: ${(avance.comentario || 'Nuevo registro').slice(0, 140)}${textoFotos}`,
+    body: `${(avance.comentario || 'Nuevo registro').slice(0, 140)}${textoFotos}`,
     image: fotos[0] ? urlFoto(fotos[0].thumb_path) : undefined,
     url: `/?obra=${avance.proyecto_id}`,
     tag: `avance-${avance.id}`,

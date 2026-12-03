@@ -206,9 +206,6 @@ export default function ReportePublico() {
                       <span className="inline-flex items-center gap-1 font-bold text-neutral-950">
                         <Clock className="size-3.5" aria-hidden /> {hora(a.registrado_en, tz)} h
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        <User className="size-3.5" aria-hidden /> {a.autor_nombre}
-                      </span>
                     </p>
                   </div>
                 </div>

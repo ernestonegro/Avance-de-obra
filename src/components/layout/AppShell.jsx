@@ -1,7 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ClipboardList, Plus, FileText, Building2, WifiOff, HardHat, User, Wifi, Bell } from 'lucide-react'
+import { ClipboardList, Plus, FileText, Building2, WifiOff, HardHat, Wifi, Bell } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useAutor } from '../../hooks/useAutor'
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine)
@@ -40,7 +39,7 @@ function Logo({ claro = false }) {
 }
 
 /** Barra lateral de escritorio (≥1024px). */
-function Lateral({ autor, online }) {
+function Lateral({ online }) {
   return (
     <aside className="no-imprimir fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-neutral-950 text-white lg:flex">
       <div className="franja-obra h-2 shrink-0" aria-hidden />
@@ -85,10 +84,6 @@ function Lateral({ autor, online }) {
       </nav>
 
       <div className="space-y-3 border-t border-white/10 p-4 text-sm">
-        <div className="flex items-center gap-2 text-neutral-300">
-          <User className="size-4" aria-hidden />
-          <span className="truncate">{autor ? `Registra: ${autor}` : 'Sin nombre cargado'}</span>
-        </div>
         <div className={`flex items-center gap-2 font-bold ${online ? 'text-green-400' : 'text-red-400'}`}>
           {online ? <Wifi className="size-4" aria-hidden /> : <WifiOff className="size-4" aria-hidden />}
           {online ? 'Conectado' : 'Sin conexión'}
@@ -102,75 +97,78 @@ const enlaceMovil = ({ isActive }) =>
   `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-bold ${isActive ? 'text-neutral-950' : 'text-neutral-500'}`
 
 export default function AppShell() {
-  const [autor] = useAutor()
   const online = useOnline()
   const { pathname } = useLocation()
   const enFormulario = pathname === '/nuevo'
 
-  // Altura real del encabezado (varía con el notch, el aviso "sin conexión" y vale 0 en
-  // escritorio) como variable CSS: la usan los elementos sticky de debajo.
-  const headerRef = useRef(null)
+  // Al cambiar de pantalla, volver arriba (el contenido scrollea dentro de #contenido en
+  // el celular y en la ventana en escritorio).
+  const contenidoRef = useRef(null)
   useEffect(() => {
-    const el = headerRef.current
-    if (!el) return
-    const publicar = () => document.documentElement.style.setProperty('--alto-header', `${el.offsetHeight}px`)
-    publicar()
-    const ro = new ResizeObserver(publicar)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+    contenidoRef.current?.scrollTo(0, 0)
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
-    // overflow-x-clip (no "hidden"): evita scroll horizontal sin romper los elementos sticky.
-    <div className="min-h-dvh overflow-x-clip bg-neutral-100 print:bg-white">
-      <Lateral autor={autor} online={online} />
+    /*
+     * Celular: la pantalla es una columna de alto fijo (encabezado · contenido con scroll
+     * propio · barra inferior). La barra NO usa position: fixed: en iPhone los elementos
+     * fijos quedaban flotando a mitad de pantalla después de ampliar una foto o de que
+     * cambie el alto de la ventana. Escritorio: scroll normal de la página.
+     */
+    <div className="flex h-dvh flex-col overflow-hidden bg-neutral-100 lg:block lg:h-auto lg:min-h-dvh lg:overflow-visible lg:overflow-x-clip print:block print:h-auto print:overflow-visible print:bg-white">
+      <Lateral online={online} />
 
-      <div className="flex min-h-dvh flex-col lg:pl-64 print:pl-0">
-        <header ref={headerRef} className="no-imprimir sticky top-0 z-30">
-          {/* Encabezado móvil */}
-          <div className="pt-safe bg-neutral-950 text-white lg:hidden">
-            <div className="flex min-h-16 items-center justify-between gap-3 px-4">
-              <div className="min-w-0">
-                <Logo claro />
-              </div>
-              <div className="flex shrink-0 items-center">
-                <NavLink
-                  to="/avisos"
-                  className={({ isActive }) =>
-                    `flex size-12 items-center justify-center rounded-xl ${isActive ? 'bg-yellow-400 text-neutral-950' : 'active:bg-white/10'}`
-                  }
-                  aria-label="Avisos"
-                >
-                  <Bell className="size-6" />
-                </NavLink>
-                <NavLink
-                  to="/obras"
-                  className={({ isActive }) =>
-                    `flex size-12 items-center justify-center rounded-xl ${isActive ? 'bg-yellow-400 text-neutral-950' : 'active:bg-white/10'}`
-                  }
-                  aria-label="Obras"
-                >
-                  <Building2 className="size-6" />
-                </NavLink>
-              </div>
+      <header className="no-imprimir z-30 shrink-0 lg:sticky lg:top-0 lg:pl-64">
+        {/* Encabezado móvil */}
+        <div className="pt-safe bg-neutral-950 text-white lg:hidden">
+          <div className="flex min-h-16 items-center justify-between gap-3 px-4">
+            <div className="min-w-0">
+              <Logo claro />
             </div>
-            <div className="franja-obra h-1.5" aria-hidden />
+            <div className="flex shrink-0 items-center">
+              <NavLink
+                to="/avisos"
+                className={({ isActive }) =>
+                  `flex size-12 items-center justify-center rounded-xl ${isActive ? 'bg-yellow-400 text-neutral-950' : 'active:bg-white/10'}`
+                }
+                aria-label="Avisos"
+              >
+                <Bell className="size-6" />
+              </NavLink>
+              <NavLink
+                to="/obras"
+                className={({ isActive }) =>
+                  `flex size-12 items-center justify-center rounded-xl ${isActive ? 'bg-yellow-400 text-neutral-950' : 'active:bg-white/10'}`
+                }
+                aria-label="Obras"
+              >
+                <Building2 className="size-6" />
+              </NavLink>
+            </div>
           </div>
-          {!online && (
-            <div className="flex items-center gap-2 bg-red-700 px-4 py-2 text-sm font-bold text-white" role="status">
-              <WifiOff className="size-4" aria-hidden /> Sin conexión — las subidas se reanudan solas al volver la señal
-            </div>
-          )}
-        </header>
+          <div className="franja-obra h-1.5" aria-hidden />
+        </div>
+        {!online && (
+          <div className="flex items-center gap-2 bg-red-700 px-4 py-2 text-sm font-bold text-white" role="status">
+            <WifiOff className="size-4" aria-hidden /> Sin conexión — las subidas se reanudan solas al volver la señal
+          </div>
+        )}
+      </header>
 
-        <main className={`mx-auto w-full max-w-2xl flex-1 px-4 pt-4 lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-12 ${enFormulario ? '' : 'pb-28'}`}>
+      <div
+        id="contenido"
+        ref={contenidoRef}
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain lg:overflow-visible lg:pl-64 print:overflow-visible print:pl-0"
+      >
+        <main className={`mx-auto w-full max-w-2xl px-4 pt-4 lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-12 ${enFormulario ? '' : 'pb-8'}`}>
           <Outlet />
         </main>
       </div>
 
       {/* Navegación inferior: sólo celular */}
       {!enFormulario && (
-        <nav className="no-imprimir pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-neutral-950 bg-white lg:hidden" aria-label="Principal">
+        <nav className="no-imprimir pb-safe relative z-30 shrink-0 border-t-2 border-neutral-950 bg-white lg:hidden" aria-label="Principal">
           <div className="mx-auto flex max-w-2xl items-end px-2">
             <NavLink to="/" end className={enlaceMovil}>
               <ClipboardList className="size-6" aria-hidden /> Bitácora

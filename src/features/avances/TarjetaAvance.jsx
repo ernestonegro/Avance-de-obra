@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Lock, User, Building2, Clock, Trash2, Loader2 } from 'lucide-react'
+import { Lock, Building2, Clock, Trash2, Loader2 } from 'lucide-react'
 import GaleriaAvance from './GaleriaAvance'
 import { etapaPorValor } from '../../lib/constantes'
 import { hora } from '../../lib/fechas'
@@ -27,10 +27,6 @@ export default function TarjetaAvance({ avance, mostrarObra, onAbrirFoto, onBorr
             <span className="inline-flex items-center gap-1 font-bold text-neutral-950">
               <Clock className="size-3.5" aria-hidden />
               <time dateTime={avance.registrado_en}>{hora(avance.registrado_en)} h</time>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <User className="size-3.5" aria-hidden />
-              {avance.autor_nombre}
             </span>
           </p>
         </div>

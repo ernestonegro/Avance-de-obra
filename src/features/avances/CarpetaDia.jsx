@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Folder, ChevronRight, Camera, ClipboardList, Building2, Users } from 'lucide-react'
+import { Folder, ChevronRight, Camera, ClipboardList, Building2 } from 'lucide-react'
 import { urlFoto } from '../../lib/supabase'
 import { etiquetaEtapa } from '../../lib/constantes'
 import { partesDia, tituloDia } from '../../lib/fechas'
@@ -11,7 +11,6 @@ import { partesDia, tituloDia } from '../../lib/fechas'
 export default function CarpetaDia({ dia, obra, avances, mostrarObra }) {
   const fotos = avances.flatMap((a) => a.fotos)
   const etapas = [...new Set(avances.map((a) => a.etapa))]
-  const autores = [...new Set(avances.map((a) => a.autor_nombre))]
   const partes = partesDia(dia)
   const titulo = tituloDia(dia)
   const portada = fotos.slice(0, 4)
@@ -68,9 +67,6 @@ export default function CarpetaDia({ dia, obra, avances, mostrarObra }) {
           </span>
           <span className="inline-flex items-center gap-1">
             <Camera className="size-4" aria-hidden /> {fotos.length} foto{fotos.length !== 1 && 's'}
-          </span>
-          <span className="inline-flex min-w-0 items-center gap-1">
-            <Users className="size-4 shrink-0" aria-hidden /> <span className="truncate">{autores.join(', ')}</span>
           </span>
         </p>
         <div className="flex flex-wrap gap-1.5">

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, X, Clock, User, Camera, Layers, WifiOff } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X, Clock, Camera, Layers, WifiOff } from 'lucide-react'
 import { urlFoto } from '../../lib/supabase'
 import { etiquetaEtapa } from '../../lib/constantes'
 import { fechaLarga, horaExacta } from '../../lib/fechas'
 
 /**
- * Visor a pantalla completa. Muestra fecha, hora exacta (hh:mm:ss) y autor del registro.
+ * Visor a pantalla completa. Muestra fecha, hora exacta (hh:mm:ss) y la etapa del registro.
  * Navegación: deslizar, flechas en pantalla o teclado (← → Esc).
  * Si una foto trae `avance` propio (parte diario), se muestran los datos de ese registro.
  * @param {{ fotos: any[], indice: number, avance: { registrado_en, autor_nombre, etapa, proyecto }, onCerrar: () => void, zonaHoraria?: string }} props
@@ -150,11 +150,6 @@ export default function Lightbox({ fotos, indice: indiceInicial, avance: avanceG
           <dd>
             {fechaLarga(avance.registrado_en, zonaHoraria)} · {horaExacta(avance.registrado_en, zonaHoraria)} h
           </dd>
-        </div>
-        <div className="flex items-center gap-2">
-          <User className="size-5 shrink-0 text-yellow-400" aria-hidden />
-          <dt className="sr-only">Autor</dt>
-          <dd>{avance.autor_nombre}</dd>
         </div>
         <div className="flex items-center gap-2">
           <Layers className="size-5 shrink-0 text-yellow-400" aria-hidden />

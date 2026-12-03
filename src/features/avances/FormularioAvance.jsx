@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Send, RotateCcw, Lock, ChevronDown, CheckCircle2, X, User, ArrowLeft } from 'lucide-react'
-import { useAutor } from '../../hooks/useAutor'
+import { Send, RotateCcw, Lock, ChevronDown, CheckCircle2, X, ArrowLeft } from 'lucide-react'
 import { useObraActiva, useProyectos } from '../../hooks/useProyectos'
 import { useSubirAvance } from '../../hooks/useSubirAvance'
 import { ETAPAS } from '../../lib/constantes'
@@ -11,6 +10,9 @@ import Boton from '../../components/ui/Boton'
 import BarraProgreso from '../../components/ui/BarraProgreso'
 import Aviso from '../../components/ui/Aviso'
 import { Skeleton } from '../../components/ui/Skeleton'
+
+// Siempre carga la misma persona: el nombre queda fijo (la base lo exige en cada registro).
+const AUTOR = 'Ernesto'
 
 const CLAVE_ULTIMA_ETAPA = 'bitacora:ultima-etapa'
 
@@ -44,8 +46,6 @@ function Seccion({ paso, titulo, htmlFor, children, extra }) {
 
 export default function FormularioAvance() {
   const navigate = useNavigate()
-  const [autor, setAutor] = useAutor()
-  const [editandoAutor, setEditandoAutor] = useState(() => autor.trim().length < 2)
   const { proyectos, cargando: cargandoObras, error: errorObras, recargar: recargarObras } = useProyectos()
   const [obraActiva, setObraActiva] = useObraActiva()
   const subida = useSubirAvance()
@@ -91,10 +91,6 @@ export default function FormularioAvance() {
   const alEnviar = async (e) => {
     e.preventDefault()
     setErrorValidacion('')
-    if (autor.trim().length < 2) {
-      setEditandoAutor(true)
-      return setErrorValidacion('Escribí tu nombre (mínimo 2 letras).')
-    }
     if (!obraActiva) return setErrorValidacion('Elegí la obra.')
     if (!etapa) return setErrorValidacion('Elegí la etapa / rubro.')
     if (subida.fotos.length === 0 && !comentario.trim()) {
@@ -105,8 +101,11 @@ export default function FormularioAvance() {
     } catch {
       /* ignorar */
     }
-    const ok = await subida.enviar({ proyectoId: obraActiva, autorNombre: autor.trim(), etapa, estado: 'avance_normal', comentario, notaInterna })
-    if (ok) window.scrollTo({ top: 0, behavior: 'smooth' })
+    const ok = await subida.enviar({ proyectoId: obraActiva, autorNombre: AUTOR, etapa, estado: 'avance_normal', comentario, notaInterna })
+    if (ok) {
+      document.getElementById('contenido')?.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
 
   const cargarOtro = () => {
@@ -155,30 +154,7 @@ export default function FormularioAvance() {
       <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
       <div className="space-y-4">
 
-      <Seccion paso={1} titulo="¿Quién registra?" htmlFor="autor">
-        {editandoAutor ? (
-          <input
-            id="autor"
-            value={autor}
-            onChange={(e) => setAutor(e.target.value.slice(0, 80))}
-            onBlur={() => autor.trim().length >= 2 && setEditandoAutor(false)}
-            disabled={bloqueado}
-            autoComplete="name"
-            placeholder="Tu nombre y apellido"
-            className="min-h-12 w-full rounded-xl border-2 border-neutral-950 px-3 text-base font-bold placeholder:font-normal placeholder:text-neutral-500"
-          />
-        ) : (
-          <div className="flex min-h-12 items-center gap-2 rounded-xl border-2 border-neutral-300 pl-3">
-            <User className="size-5 shrink-0" aria-hidden />
-            <span className="min-w-0 flex-1 truncate font-bold">{autor}</span>
-            <button type="button" onClick={() => setEditandoAutor(true)} disabled={bloqueado} className="min-h-11 px-3 font-bold underline">
-              Cambiar
-            </button>
-          </div>
-        )}
-      </Seccion>
-
-      <Seccion paso={2} titulo="Obra" htmlFor="obra-form">
+      <Seccion paso={1} titulo="Obra" htmlFor="obra-form">
         {cargandoObras ? (
           <Skeleton className="h-12 w-full rounded-xl" />
         ) : errorObras ? (
@@ -211,7 +187,7 @@ export default function FormularioAvance() {
         )}
       </Seccion>
 
-      <Seccion paso={3} titulo="Etapa / Rubro">
+      <Seccion paso={2} titulo="Etapa / Rubro">
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Etapa o rubro">
           {ETAPAS.map((e) => {
             const activa = etapa === e.valor
@@ -239,11 +215,11 @@ export default function FormularioAvance() {
       </div>
 
       <div className="space-y-4">
-      <Seccion paso={4} titulo="Fotos">
+      <Seccion paso={3} titulo="Fotos">
         <SelectorFotos fotos={subida.fotos} onAgregar={subida.agregarArchivos} onQuitar={subida.quitarFoto} bloqueado={bloqueado} />
       </Seccion>
 
-      <Seccion paso={5} titulo="Comentario técnico" htmlFor="comentario" extra={<span className="text-sm text-neutral-500">{comentario.length}/4000</span>}>
+      <Seccion paso={4} titulo="Comentario técnico" htmlFor="comentario" extra={<span className="text-sm text-neutral-500">{comentario.length}/4000</span>}>
         <textarea
           id="comentario"
           value={comentario}

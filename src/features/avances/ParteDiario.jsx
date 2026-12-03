@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Camera, ClipboardList, Users, Printer, MapPin } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Camera, ClipboardList, Printer, MapPin } from 'lucide-react'
 import { useParteDiario } from '../../hooks/useParteDiario'
 import { useObraActiva, useProyectos } from '../../hooks/useProyectos'
 import { urlFoto } from '../../lib/supabase'
@@ -42,7 +42,6 @@ export default function ParteDiario() {
   // Todas las fotos del día juntas; cada una recuerda de qué registro viene (para el visor).
   const fotos = useMemo(() => avances.flatMap((a) => a.fotos.map((f) => ({ ...f, avance: a }))), [avances])
   const etapas = [...new Set(avances.map((a) => a.etapa))]
-  const autores = [...new Set(avances.map((a) => a.autor_nombre))]
 
   const [visor, setVisor] = useState(null)
   const abrirDesdeRegistro = useCallback((avance, i) => setVisor(fotos.findIndex((f) => f.id === avance.fotos[i].id)), [fotos])
@@ -141,10 +140,9 @@ export default function ParteDiario() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3">
             <Kpi icono={ClipboardList} valor={avances.length} etiqueta={`registro${avances.length !== 1 ? 's' : ''}`} />
             <Kpi icono={Camera} valor={fotos.length} etiqueta={`foto${fotos.length !== 1 ? 's' : ''}`} />
-            <Kpi icono={Users} valor={autores.length} etiqueta={autores.join(', ')} />
           </div>
 
           {/* Resumen: qué se trabajó y qué quedó pendiente */}
