@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { Camera, Images, X, Loader2, CheckCircle2, AlertTriangle, UploadCloud } from 'lucide-react'
+import { Camera, Images, X, Loader2, CheckCircle2, AlertTriangle, UploadCloud, WifiOff } from 'lucide-react'
 import { formatearBytes } from '../../lib/imagenes'
 
 const TEXTO_ESTADO = {
   pendiente: 'En espera',
-  comprimiendo: 'Comprimiendo…',
+  comprimiendo: 'Preparando…',
+  esperando: 'Esperando señal',
   subiendo: 'Subiendo…',
   lista: 'Subida',
   error: 'Error',
@@ -16,7 +17,7 @@ function MiniaturaFoto({ foto, onQuitar, bloqueado }) {
     <li className="relative aspect-square overflow-hidden rounded-xl border-2 border-neutral-950 bg-neutral-100">
       <img src={foto.preview} alt="" className="size-full object-cover" />
 
-      {foto.estado !== 'pendiente' && (
+      {foto.estado !== 'pendiente' && foto.estado !== 'preparada' && (
         <div
           className={`absolute inset-x-0 bottom-0 px-1.5 pt-1 pb-1.5 text-xs font-bold ${
             foto.estado === 'error' ? 'bg-red-700 text-white' : foto.estado === 'lista' ? 'bg-green-700 text-white' : 'bg-neutral-950/85 text-white'
@@ -26,6 +27,7 @@ function MiniaturaFoto({ foto, onQuitar, bloqueado }) {
             {activa && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
             {foto.estado === 'lista' && <CheckCircle2 className="size-3.5" aria-hidden />}
             {foto.estado === 'error' && <AlertTriangle className="size-3.5" aria-hidden />}
+            {foto.estado === 'esperando' && <WifiOff className="size-3.5" aria-hidden />}
             <span className="truncate">
               {TEXTO_ESTADO[foto.estado]}
               {activa && ` ${foto.progreso}%`}

@@ -1,6 +1,7 @@
 import imageCompression from 'browser-image-compression'
 // Copia local del script del worker: por defecto la librería lo baja de jsdelivr antes
 // de comprimir (lento con señal débil, imposible offline). Así queda en el precache del PWA.
+import { fechaDeToma } from './exif'
 import libURL from 'browser-image-compression/dist/browser-image-compression.js?url'
 
 // Versión principal: suficiente para ver detalles técnicos (fisuras, niveles, cañerías).
@@ -53,6 +54,7 @@ async function dimensiones(blob) {
  * @param {(pct:number)=>void} [onProgreso] 0–100
  */
 export async function comprimirFoto(archivo, onProgreso) {
+  const exif = await fechaDeToma(archivo)
   let principal
   try {
     principal = await imageCompression(archivo, {
@@ -80,8 +82,10 @@ export async function comprimirFoto(archivo, onProgreso) {
     ancho,
     alto,
     bytesOriginal: archivo.size,
-    // En capturas de cámara lastModified = momento de la toma.
-    tomadaEn: new Date(archivo.lastModified || Date.now()).toISOString(),
+    // EXIF (fecha real de la toma, también en fotos viejas de la galería); si no hay,
+    // lastModified, que en capturas de cámara es el momento de la toma.
+    tomadaEn: (exif ?? new Date(archivo.lastModified || Date.now())).toISOString(),
+    tomadaEnExif: Boolean(exif),
   }
 }
 

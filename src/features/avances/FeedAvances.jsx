@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { leerBorrador, borradorTieneContenido } from '../../lib/borrador'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Plus, SearchX, MapPin } from 'lucide-react'
+import { Plus, SearchX, MapPin, History } from 'lucide-react'
 import { useFeedAvances } from '../../hooks/useFeedAvances'
 import { useResumenObra } from '../../hooks/useResumenObra'
 import ResumenObra from './ResumenObra'
@@ -17,6 +18,29 @@ const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // Valores inválidos en la URL (enlace viejo o editado a mano) romperían la consulta.
 const obraValida = (v) => (v && RE_UUID.test(v) ? v : '')
 const etapaValida = (v) => (ETAPAS.some((e) => e.valor === v) ? v : '')
+
+/** Aviso de un avance que quedó sin enviar en este celular (se cerró la app, sin señal…). */
+function AvisoBorrador() {
+  const [borrador, setBorrador] = useState(null)
+  useEffect(() => {
+    leerBorrador().then((b) => borradorTieneContenido(b) && setBorrador(b))
+  }, [])
+  if (!borrador) return null
+  const n = borrador.fotos.length
+  return (
+    <Link
+      to="/nuevo"
+      className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-neutral-950 bg-yellow-400 px-4 py-3 font-bold text-neutral-950 shadow-sm active:bg-yellow-500"
+    >
+      <History className="size-6 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">
+        {borrador.registradoEn ? 'Tenés un avance a medio enviar' : 'Tenés un avance sin terminar'}
+        {n > 0 && ` (${n} foto${n !== 1 ? 's' : ''})`}
+        <span className="block text-sm font-medium">Tocá para {borrador.registradoEn ? 'terminar de enviarlo' : 'seguir cargándolo'}</span>
+      </span>
+    </Link>
+  )
+}
 
 export default function FeedAvances() {
   const [params, setParams] = useSearchParams()
@@ -101,6 +125,8 @@ export default function FeedAvances() {
           <Plus className="size-5" strokeWidth={3} aria-hidden /> Nuevo avance
         </Link>
       </div>
+
+      <AvisoBorrador />
 
       <ResumenObra resumen={resumen} cargando={cargandoResumen} />
 

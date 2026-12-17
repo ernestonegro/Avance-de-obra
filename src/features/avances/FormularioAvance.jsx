@@ -1,18 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Send, RotateCcw, Lock, ChevronDown, CheckCircle2, X, ArrowLeft } from 'lucide-react'
+import { Send, RotateCcw, Lock, ChevronDown, CheckCircle2, X, ArrowLeft, CalendarDays, WifiOff, History, FolderOpen } from 'lucide-react'
 import { useObraActiva, useProyectos } from '../../hooks/useProyectos'
 import { useSubirAvance } from '../../hooks/useSubirAvance'
 import { ETAPAS } from '../../lib/constantes'
+import { hoyISO, restarDias, tituloDia, claveDia, fechaCortaDesdeDia } from '../../lib/fechas'
 import SelectorObra from '../../components/ui/SelectorObra'
 import SelectorFotos from './SelectorFotos'
 import Boton from '../../components/ui/Boton'
 import BarraProgreso from '../../components/ui/BarraProgreso'
 import Aviso from '../../components/ui/Aviso'
 import { Skeleton } from '../../components/ui/Skeleton'
-
-// Siempre carga la misma persona: el nombre queda fijo (la base lo exige en cada registro).
-const AUTOR = 'Ernesto'
 
 const CLAVE_ULTIMA_ETAPA = 'bitacora:ultima-etapa'
 
@@ -55,6 +53,42 @@ export default function FormularioAvance() {
   const [notaInterna, setNotaInterna] = useState('')
   const [mostrarNota, setMostrarNota] = useState(false)
   const [errorValidacion, setErrorValidacion] = useState('')
+  const [fecha, setFecha] = useState(() => hoyISO())
+  const hoy = hoyISO()
+  const fechaMinima = restarDias(hoy, 60)
+
+  // Recuperar lo que quedó sin enviar (la app se cerró, se cortó la señal…). Si el envío
+  // ya había empezado, se retoma solo: el usuario ya había tocado "Registrar".
+  const [recuperado, setRecuperado] = useState(false)
+  const restauradoRef = useRef(false)
+  useEffect(() => {
+    const { cargando, campos, envioPendiente } = subida.borrador
+    if (cargando || restauradoRef.current) return
+    restauradoRef.current = true
+    if (!campos) return
+    if (campos.etapa) setEtapa(campos.etapa)
+    setComentario(campos.comentario || '')
+    setNotaInterna(campos.notaInterna || '')
+    if (campos.notaInterna) setMostrarNota(true)
+    if (campos.fecha) setFecha(campos.fecha)
+    if (campos.proyectoId) setObraActiva(campos.proyectoId)
+    setRecuperado(true)
+    if (envioPendiente && campos.proyectoId && campos.etapa) subida.enviar(campos)
+  }, [subida.borrador, subida.enviar, setObraActiva]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Cada cambio del formulario queda en el borrador del celular.
+  const { actualizarCampos } = subida
+  useEffect(() => {
+    if (!restauradoRef.current) return
+    actualizarCampos({ proyectoId: obraActiva, etapa, comentario, notaInterna, fecha })
+  }, [actualizarCampos, obraActiva, etapa, comentario, notaInterna, fecha])
+
+  // Fecha sugerida: si todas las fotos (con fecha EXIF) son de un mismo día anterior.
+  const diasFotos = [...new Set(subida.fotos.filter((f) => f.comprimida?.tomadaEnExif).map((f) => claveDia(f.comprimida.tomadaEn)))]
+  const fechaSugerida =
+    diasFotos.length === 1 && diasFotos[0] !== fecha && diasFotos[0] < hoy && diasFotos[0] >= fechaMinima && !subida.borrador.envioPendiente
+      ? diasFotos[0]
+      : null
 
   const obrasCargables = proyectos
 
@@ -101,7 +135,7 @@ export default function FormularioAvance() {
     } catch {
       /* ignorar */
     }
-    const ok = await subida.enviar({ proyectoId: obraActiva, autorNombre: AUTOR, etapa, estado: 'avance_normal', comentario, notaInterna })
+    const ok = await subida.enviar({ proyectoId: obraActiva, etapa, comentario, notaInterna, fecha })
     if (ok) {
       document.getElementById('contenido')?.scrollTo({ top: 0, behavior: 'smooth' })
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -113,6 +147,8 @@ export default function FormularioAvance() {
     setComentario('')
     setNotaInterna('')
     setMostrarNota(false)
+    setFecha(hoyISO())
+    setRecuperado(false)
   }
 
   if (subida.fase === 'listo') {
@@ -129,9 +165,21 @@ export default function FormularioAvance() {
           <Boton tamano="lg" variante="acento" bloque onClick={cargarOtro}>
             Cargar otro avance
           </Boton>
-          <Boton tamano="lg" variante="secundario" bloque onClick={() => navigate('/')}>
-            Ver bitácora
-          </Boton>
+          {subida.resultado ? (
+            <Boton
+              tamano="lg"
+              variante="secundario"
+              icono={FolderOpen}
+              bloque
+              onClick={() => navigate(`/dia/${subida.resultado.dia}?obra=${subida.resultado.proyectoId}`)}
+            >
+              Ver el parte del {tituloDia(subida.resultado.dia).toLowerCase().startsWith('hoy') ? 'día' : fechaCortaDesdeDia(subida.resultado.dia)}
+            </Boton>
+          ) : (
+            <Boton tamano="lg" variante="secundario" bloque onClick={() => navigate('/')}>
+              Ver bitácora
+            </Boton>
+          )}
         </div>
       </div>
     )
@@ -151,10 +199,26 @@ export default function FormularioAvance() {
         </div>
       </div>
 
+      {recuperado && !bloqueado && (
+        <Aviso
+          tipo="info"
+          accion={
+            <button type="button" onClick={cargarOtro} className="min-h-11 px-2 font-bold underline">
+              Descartar
+            </button>
+          }
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <History className="size-4 shrink-0" aria-hidden /> Recuperamos el avance que estabas cargando
+            {subida.fotos.length > 0 && ` (${subida.fotos.length} foto${subida.fotos.length !== 1 ? 's' : ''})`}.
+          </span>
+        </Aviso>
+      )}
+
       <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
       <div className="space-y-4">
 
-      <Seccion paso={1} titulo="Obra" htmlFor="obra-form">
+      <Seccion paso={1} titulo="Obra y fecha" htmlFor="obra-form">
         {cargandoObras ? (
           <Skeleton className="h-12 w-full rounded-xl" />
         ) : errorObras ? (
@@ -185,6 +249,60 @@ export default function FormularioAvance() {
             disabled={bloqueado || subida.fotos.some((f) => f.subida)}
           />
         )}
+
+        {/* Fecha del parte: en qué carpeta del día queda el avance */}
+        <div className="space-y-2 border-t border-neutral-200 pt-3">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-neutral-700">
+            <CalendarDays className="size-4" aria-hidden /> Fecha del parte
+          </p>
+          {subida.borrador.envioPendiente ? (
+            <p className="rounded-xl bg-neutral-100 px-3 py-2.5 font-bold">{tituloDia(fecha)} · {fechaCortaDesdeDia(fecha)}</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {[
+                [hoy, 'Hoy'],
+                [restarDias(hoy, 1), 'Ayer'],
+              ].map(([valor, etiqueta]) => (
+                <button
+                  key={valor}
+                  type="button"
+                  disabled={bloqueado}
+                  onClick={() => setFecha(valor)}
+                  aria-pressed={fecha === valor}
+                  className={`min-h-12 min-w-20 rounded-xl border-2 px-4 font-bold transition ${
+                    fecha === valor ? 'border-neutral-950 bg-neutral-950 text-white' : 'border-neutral-300 bg-white active:bg-neutral-100'
+                  }`}
+                >
+                  {etiqueta}
+                </button>
+              ))}
+              <input
+                type="date"
+                value={fecha}
+                min={fechaMinima}
+                max={hoy}
+                disabled={bloqueado}
+                onChange={(e) => e.target.value && e.target.value <= hoy && e.target.value >= fechaMinima && setFecha(e.target.value)}
+                aria-label="Otra fecha del parte"
+                className={`campo-fecha min-h-12 min-w-0 flex-1 basis-36 rounded-xl border-2 px-3 font-bold ${
+                  fecha !== hoy && fecha !== restarDias(hoy, 1) ? 'border-neutral-950' : 'border-neutral-300'
+                }`}
+              />
+            </div>
+          )}
+          {fechaSugerida && (
+            <Aviso
+              tipo="info"
+              accion={
+                <button type="button" onClick={() => setFecha(fechaSugerida)} className="min-h-11 px-2 font-bold underline">
+                  Usar {fechaCortaDesdeDia(fechaSugerida)}
+                </button>
+              }
+            >
+              Las fotos son del {tituloDia(fechaSugerida).toLowerCase() === 'ayer' ? 'día de ayer' : fechaCortaDesdeDia(fechaSugerida)}.
+            </Aviso>
+          )}
+        </div>
       </Seccion>
 
       <Seccion paso={2} titulo="Etapa / Rubro">
@@ -267,7 +385,7 @@ export default function FormularioAvance() {
         <div className="space-y-2 px-4 pt-3 lg:flex lg:items-center lg:gap-4 lg:space-y-0 lg:p-3">
           {!bloqueado && !(errorValidacion || subida.error) && (
             <p className="hidden flex-1 text-sm text-neutral-600 lg:block">
-              {subida.fotos.length} foto{subida.fotos.length !== 1 && 's'} · se comprimen antes de subir
+              {subida.fotos.length} foto{subida.fotos.length !== 1 && 's'} · {subida.preparando ? 'preparando fotos…' : 'listas para subir'}
             </p>
           )}
           {(errorValidacion || subida.error) && (
@@ -279,10 +397,14 @@ export default function FormularioAvance() {
           {bloqueado && (
             <div className="space-y-1 lg:flex-1">
               <div className="flex justify-between text-sm font-bold">
-                <span>{subida.fase === 'guardando' ? 'Guardando registro…' : 'Subiendo fotos…'}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  {subida.esperandoSenal && <WifiOff className="size-4" aria-hidden />}
+                  {subida.fase === 'guardando' ? 'Guardando registro…' : subida.esperandoSenal ? 'Sin señal: sigue sola al volver' : 'Subiendo fotos…'}
+                </span>
                 <span>{subida.progresoTotal}%</span>
               </div>
               <BarraProgreso valor={subida.progresoTotal} etiqueta="Progreso total de la subida" />
+              <p className="text-xs text-neutral-600">Si se corta la señal o se cierra la app no se pierde nada: al volver, sigue desde donde quedó.</p>
             </div>
           )}
 

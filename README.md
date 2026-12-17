@@ -14,6 +14,7 @@ La app no tiene cuentas: cualquiera que tenga la URL puede **ver y agregar** obr
 
 1. **Supabase**: en el SQL Editor, ejecutá `supabase/migrations/20261117000000_bitacora_avance_obra.sql`
    (o `supabase db push`). Crea tipos, tablas, RLS, RPCs y el bucket `fotos-avance`.
+   Después, en orden, el resto de los archivos de `supabase/migrations/` (el último, `20261217000000_fecha_del_parte.sql`, hace que el avance quede en el día elegido aunque la subida termine más tarde).
    *Si ya habías corrido la versión anterior (con login)*, usá un proyecto Supabase nuevo o borrá antes las tablas, tipos y las políticas `fotos_storage_*` de `storage.objects`.
 2. **Local**: `cp .env.example .env`, completá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (sirve la *publishable key* nueva o la *anon key* clásica; nunca la secret/service_role), después `npm install && npm run dev`.
 3. **Netlify**: conectá el repo, definí las mismas dos variables en *Site settings → Environment variables*. `netlify.toml` ya configura build, SPA redirects y caché del service worker.
@@ -78,3 +79,11 @@ Cada persona activa los avisos en **Avisos** (campana) y elige de qué obras. Al
 - Limpieza programada de fotos huérfanas (subidas cuyo avance nunca se confirmó).
 - Si más adelante hace falta restringir el acceso: código de acceso por obra, o volver a Supabase Auth.
 - Protección contra abuso (captcha o límite de carga) si la URL se difunde fuera del equipo.
+
+## Carga con señal débil
+
+- Las fotos se comprimen en segundo plano apenas se eligen (1920 px, ~400 KB + miniatura de 480 px) y la vista previa pasa a la miniatura para no llenar la memoria del celular.
+- El avance en curso (campos + fotos comprimidas + cuáles ya subieron) se guarda en el celular (IndexedDB). Si la app se cierra a mitad de la carga, al volver aparece "Tenés un avance a medio enviar" y sigue sin repetir lo ya subido.
+- Sin señal, cada foto muestra "Esperando señal" y la subida sigue sola al volver. Una subida trabada (30 s sin progreso) se corta y se reintenta.
+- Mientras sube, se pide mantener la pantalla encendida (si se bloquea, iOS frena la subida).
+- "Fecha del parte" (Hoy / Ayer / otra, hasta 60 días atrás) define la carpeta del día. Si las fotos traen fecha EXIF de otro día, la app lo sugiere.

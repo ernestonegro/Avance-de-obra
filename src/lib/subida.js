@@ -33,11 +33,25 @@ function subirUnaVez({ ruta, blob, onProgreso, signal }) {
     xhr.setRequestHeader('Content-Type', blob.type || 'image/jpeg')
     xhr.setRequestHeader('cache-control', 'max-age=31536000')
     // Sin x-upsert: desde la app nunca se sobrescribe una foto existente.
-    xhr.timeout = 120_000
+    // Sin tope fijo corto: con 4G floja una foto puede tardar minutos y está bien mientras
+    // avance. Lo que se corta es una subida TRABADA (sin progreso), que si no quedaba
+    // colgada hasta el timeout antes de reintentar.
+    xhr.timeout = 10 * 60_000
+    let ultimoAvance = Date.now()
+    let trabada = false
+    const vigia = setInterval(() => {
+      if (Date.now() - ultimoAvance > SIN_PROGRESO_MS) {
+        trabada = true
+        xhr.abort()
+      }
+    }, 5000)
+    const terminar = () => clearInterval(vigia)
 
     xhr.upload.onprogress = (e) => {
+      ultimoAvance = Date.now()
       if (e.lengthComputable) onProgreso?.(Math.round((e.loaded / e.total) * 100))
     }
+    xhr.onloadend = terminar
     xhr.onload = () => {
       // 409 = el archivo ya existe: un intento anterior llegó completo pero se perdió la
       // respuesta por mala señal (Storage no guarda subidas parciales).
@@ -58,10 +72,14 @@ function subirUnaVez({ ruta, blob, onProgreso, signal }) {
     }
     xhr.onerror = () => reject(new ErrorSubida('Se cortó la conexión durante la subida', { reintentable: true }))
     xhr.ontimeout = () => reject(new ErrorSubida('La subida tardó demasiado (señal débil)', { reintentable: true }))
-    xhr.onabort = () => reject(cancelada())
+    xhr.onabort = () =>
+      reject(trabada ? new ErrorSubida('La subida se trabó (señal débil): reintentando', { reintentable: true }) : cancelada())
 
     if (signal) {
-      if (signal.aborted) return xhr.abort()
+      if (signal.aborted) {
+        terminar()
+        return reject(cancelada())
+      }
       signal.addEventListener('abort', () => xhr.abort(), { once: true })
     }
     xhr.send(blob)
@@ -69,6 +87,7 @@ function subirUnaVez({ ruta, blob, onProgreso, signal }) {
 }
 
 const cancelada = () => new ErrorSubida('Subida cancelada')
+const SIN_PROGRESO_MS = 30_000
 
 function esperar(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -102,17 +121,24 @@ export async function esperarSenal(signal) {
   return esperarConexion(signal)
 }
 
-export async function subirArchivo({ ruta, blob, onProgreso, signal, intentos = 5 }) {
+/**
+ * @param {{ ruta: string, blob: Blob, onProgreso?: (pct:number)=>void, onEsperandoSenal?: (si:boolean)=>void, signal?: AbortSignal, intentos?: number }} p
+ */
+export async function subirArchivo({ ruta, blob, onProgreso, onEsperandoSenal, signal, intentos = 6 }) {
   let ultimoError
   for (let i = 0; i < intentos; i++) {
-    await esperarConexion(signal)
+    if (!navigator.onLine) {
+      onEsperandoSenal?.(true)
+      await esperarConexion(signal)
+      onEsperandoSenal?.(false)
+    }
     try {
       return await subirUnaVez({ ruta, blob, onProgreso, signal })
     } catch (e) {
       ultimoError = e
       if (!e.reintentable || signal?.aborted || i === intentos - 1) break
       onProgreso?.(0)
-      await esperar(1000 * 2 ** i, signal)
+      await esperar(Math.min(1000 * 2 ** i, 15_000), signal)
     }
   }
   throw ultimoError
