@@ -1,6 +1,18 @@
-# Bitácora de Obra — historial del chat de desarrollo
+# Contexto: Bitácora de Obra — Evolutiva Norte
 
-Resumen de la conversación en la que se construyó y fue mejorando la app **Bitácora y Avance de Obra** (Evolutiva Norte).
+> **Para el próximo chat:** este archivo resume todo lo hecho hasta ahora en la app **Bitácora y Avance de Obra** de Evolutiva Norte (reporte fotográfico de avance de obras en Yerba Buena, Tafí Viejo y Centro de Tucumán). Usalo como punto de partida: el código está en el repositorio indicado abajo.
+
+### Reglas para seguir trabajando
+- Respondé en español rioplatense.
+- La app es **sin login**: siempre carga la misma persona y el autor queda fijo en "Ernesto". No hay estados del avance.
+- Lo primero es el celular en obra:
+  - Botones grandes, de 44 px o más.
+  - Tiene que funcionar con 4G floja y con cortes de señal.
+- No agregar secciones que no se pidan, y no mezclar esta app con otras.
+- Cambios de base de datos:
+  - Hacerlos como migración nueva en `supabase/migrations/`.
+  - Que sean compatibles con la versión publicada de la app.
+- Desplegar con push a la rama; Netlify publica solo.
 
 - **Repositorio:** `ernestonegro/avance-de-obra`, rama `claude/modest-davinci-clhdat`
 - **App publicada:** https://precious-peony-da6c45.netlify.app (Netlify)
